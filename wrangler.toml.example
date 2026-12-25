@@ -1,0 +1,26 @@
+name = "vps-ops-mcp"
+main = "dist/index.mjs"
+compatibility_date = "2025-03-01"
+
+# Copy this file to wrangler.toml and fill in your own D1 database_id.
+# Do NOT commit wrangler.toml with personal IDs or domains.
+
+[[d1_databases]]
+binding = "DB"
+database_name = "vps-ops-db"
+database_id = "YOUR_D1_DATABASE_ID"
+
+# Optional: Prism Monitor telemetry endpoint (leave empty if unused)
+[vars]
+PRISM_API_URL = ""
+
+# Optional: direct Service Binding to a Prism Monitor Worker in the same Cloudflare account
+# [[services]]
+# binding = "PRISM_MONITOR"
+# service = "cf-server-monitor"
+
+# Optional: bind your own custom domain and disable workers.dev
+# workers_dev = false
+# [[routes]]
+# pattern = "ops.example.com"
+# custom_domain = true

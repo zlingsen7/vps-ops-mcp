@@ -1,0 +1,168 @@
+{
+  "schema_version": 1,
+  "global_rules": [
+    {
+      "severity": "redline",
+      "title": "Never store plaintext secrets or private keys",
+      "content": "Do not read, print, or write private keys, passwords, .env plaintext, API keys, or proxy URIs into ops memory.",
+      "active": true
+    },
+    {
+      "severity": "redline",
+      "title": "Confirm before destructive or high-risk production changes",
+      "content": "Run read-only checks first. Require explicit confirmation before editing SSH, firewall, or production databases.",
+      "active": true
+    }
+  ],
+  "hosts": [
+    {
+      "canonical_name": "hk-demo-01",
+      "aliases": ["香港机", "hk"],
+      "status": "active",
+      "env": "prod",
+      "risk_level": "medium",
+      "ssh_alias": "hk-demo-01",
+      "ssh_user": "root",
+      "ssh_key_ref": "~/.ssh/id_ed25519",
+      "ip": "203.0.113.10",
+      "provider": "ExampleCloud",
+      "billing_summary": "Annual $24/yr",
+      "expiry_date": "2027-06-01",
+      "renewal_auto": false,
+      "specs_note": "2 vCPU / 2GiB RAM / 40G SSD / Ubuntu 24.04",
+      "region": "HK",
+      "monitor_name": "hk-demo-01",
+      "security_summary": "SSH key only; UFW active (22/80/443); fail2ban enabled"
+    },
+    {
+      "canonical_name": "jp-demo-01",
+      "aliases": ["日本机", "东京机"],
+      "status": "active",
+      "env": "prod",
+      "risk_level": "low",
+      "ssh_alias": "jp-demo-01",
+      "ssh_user": "ubuntu",
+      "ssh_key_ref": "~/.ssh/id_ed25519",
+      "ip": "198.51.100.20",
+      "provider": "ExampleCloud",
+      "billing_summary": "Annual $19/yr",
+      "expiry_date": "2027-09-15",
+      "renewal_auto": true,
+      "specs_note": "2 vCPU / 4GiB RAM / 50G SSD / Debian 12",
+      "region": "JP",
+      "monitor_name": "jp-demo-01",
+      "security_summary": "SSH key only; UFW active"
+    },
+    {
+      "canonical_name": "old-vps-01",
+      "aliases": ["旧机器"],
+      "status": "destroyed",
+      "env": "retired",
+      "risk_level": "low",
+      "ssh_alias": "",
+      "ssh_user": "",
+      "ssh_key_ref": "",
+      "ip": "192.0.2.99",
+      "provider": "OldProvider",
+      "billing_summary": "Terminated",
+      "expiry_date": "2026-01-15",
+      "renewal_auto": false,
+      "specs_note": "Migrated all workloads to hk-demo-01",
+      "region": "US",
+      "monitor_name": "",
+      "security_summary": "Decommissioned"
+    }
+  ],
+  "services": [
+    {
+      "host_name": "hk-demo-01",
+      "name": "nginx",
+      "status": "active",
+      "kind": "systemd",
+      "deploy_path": "/etc/nginx",
+      "compose_or_unit": "nginx.service",
+      "listen_addr": "0.0.0.0:80, 0.0.0.0:443",
+      "public_urls": ["https://blog.example.com"],
+      "domain": "blog.example.com",
+      "tls_cert_lineage": "blog-example",
+      "tls_expiry": "2027-03-01",
+      "summary": "Reverse proxy and TLS termination gateway",
+      "runbook_cmds": ["nginx -t && systemctl reload nginx"],
+      "notes": "Keep upstream services bound to 127.0.0.1"
+    },
+    {
+      "host_name": "hk-demo-01",
+      "name": "knowledge-mcp",
+      "status": "active",
+      "kind": "docker",
+      "deploy_path": "/opt/knowledge-mcp",
+      "compose_or_unit": "/opt/knowledge-mcp/compose.yaml",
+      "listen_addr": "127.0.0.1:8000",
+      "public_urls": [],
+      "domain": "",
+      "tls_cert_lineage": "",
+      "tls_expiry": "",
+      "summary": "知识库检索服务（仅限内网访问）",
+      "runbook_cmds": ["docker compose -f /opt/knowledge-mcp/compose.yaml ps"],
+      "notes": "Internal Docker network only"
+    },
+    {
+      "host_name": "jp-demo-01",
+      "name": "api-gateway",
+      "status": "active",
+      "kind": "docker",
+      "deploy_path": "/opt/api-gateway",
+      "compose_or_unit": "/opt/api-gateway/compose.yaml",
+      "listen_addr": "127.0.0.1:3000",
+      "public_urls": ["https://api.example.com"],
+      "domain": "api.example.com",
+      "tls_cert_lineage": "api-example",
+      "tls_expiry": "2027-04-10",
+      "summary": "API gateway behind reverse proxy",
+      "runbook_cmds": ["docker compose -f /opt/api-gateway/compose.yaml logs --tail 50"],
+      "notes": ""
+    }
+  ],
+  "tombstones": [
+    {
+      "host_name": "hk-demo-01",
+      "name": "legacy-bot",
+      "status": "deleted",
+      "do_not_restore": true,
+      "retired_date": "2026-10-01",
+      "retired_reason": "Permanently removed after migration; do not restore."
+    }
+  ],
+  "rules": [
+    {
+      "scope": "host",
+      "host_name": "hk-demo-01",
+      "service_name": null,
+      "severity": "gotcha",
+      "title": "Pin Docker image tags on rebuild",
+      "content": "Always rebuild with explicit image tags instead of latest.",
+      "active": true
+    }
+  ],
+  "incidents": [
+    {
+      "host_name": "hk-demo-01",
+      "service_name": "nginx",
+      "date": "2026-11-12",
+      "title": "TLS renewal timer skipped due to port 80 rule",
+      "root_cause": "HTTP challenge location was shadowed by default redirect",
+      "resolution": "Added dedicated /.well-known/acme-challenge/ location block"
+    }
+  ],
+  "events": [
+    {
+      "ts": "2026-12-01T00:00:00Z",
+      "host_name": "hk-demo-01",
+      "service_name": "nginx",
+      "action": "init",
+      "summary": "Initial inventory seeded",
+      "actor": "seed",
+      "details": {}
+    }
+  ]
+}

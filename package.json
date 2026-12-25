@@ -1,0 +1,19 @@
+{
+  "name": "vps-ops-mcp",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build": "esbuild src/index.ts --bundle --format=esm --target=es2022 --platform=neutral --main-fields=module,main --outfile=dist/index.mjs",
+    "test": "npm run typecheck && npm run build && node --test tests/worker.test.mjs",
+    "db:init": "wrangler d1 execute vps-ops-db --remote --file=schema.sql",
+    "deploy": "npm run build && wrangler deploy"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.20250301.0",
+    "esbuild": "^0.25.0",
+    "typescript": "^5.8.2",
+    "wrangler": "^4.14.0"
+  }
+}
